@@ -22,70 +22,95 @@
 .sec-night .sec-lead a{color:var(--amber)}
 [id]{scroll-margin-top:calc(var(--nav-h) + .5rem)}
 
-/* ===== 커튼 (첫 방문 1회, html.mx 에서만) ===== */
-.curtain{position:fixed;inset:0;z-index:99995;background:var(--night);display:none;align-items:center;justify-content:center;color:var(--on-night);will-change:clip-path}
-html.mx:not(.intro-done) .curtain{display:flex}
-.curtain-in{display:flex;flex-direction:column;align-items:center;gap:1.2rem;transform:translateY(0)}
-.curtain-kicker{font-family:var(--ff-mono);font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--on-night-3);opacity:0}
-.curtain-mark{font-family:var(--ff-display);font-weight:800;font-size:clamp(4.6rem,13vw,10rem);line-height:.95;letter-spacing:-.05em;opacity:0;transform:translateY(24px)}
-.curtain-mark i{color:var(--amber);font-style:normal}
-.curtain-line{width:min(58vw,340px);height:1px;background:var(--line-n2);position:relative;overflow:hidden}
-.curtain-line::after{content:'';position:absolute;inset:0;background:var(--amber);transform:scaleX(0);transform-origin:left}
-.curtain-sub{font-family:var(--ff-display);font-weight:500;font-size:clamp(1.05rem,1.9vw,1.4rem);letter-spacing:-.01em;color:var(--on-night-2);opacity:0}
+/* ===== 로더 — 첫 제작본 인트로 복원(2026-12-02, 원장 요청) =====
+   2026-04~11 운영본(b90d8ac)의 #loader 그대로: 대표원장·딸 가온 영상 + 서울가온치과 + 금빛 선 + 카운터 → 3.5초 뒤 위로 걷힘.
+   html.intro(세션 첫 방문·동작 허용)일 때만. 카운터·영상·걷힘 시점은 index.html 의 인라인 스크립트, JS 가 죽으면 glSafe 가 7초에 걷는다. */
+.gl{--g-ink:#050504;--g-gold:#BFA46A;--g-ivory:#F2EDE4;--g-stone:#8C8578;position:fixed;inset:0;z-index:100000;background:var(--g-ink);display:none;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);font-family:var(--ff-body);will-change:clip-path}
+html.intro:not(.gl-gone) .gl{display:flex;animation:glSafe 1.2s cubic-bezier(.86,0,.07,1) 7s forwards}
+html.intro.gl-out .gl{animation:glWipe 1.2s cubic-bezier(.86,0,.07,1) forwards}
+@keyframes glWipe{to{clip-path:polygon(0 0,100% 0,100% 0,0 0)}}
+@keyframes glSafe{to{clip-path:polygon(0 0,100% 0,100% 0,0 0);visibility:hidden}}
+.gl-media{position:absolute;inset:0;z-index:1}
+.gl-still,.gl-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.gl-still{opacity:.3;filter:grayscale(.2)}
+.gl-video{opacity:0;filter:brightness(1.15);transition:opacity 1.2s ease}
+.gl-video.playing{opacity:.5}
+.gl::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(5,5,4,.3) 0%,rgba(5,5,4,.85) 80%);z-index:2}
+.gl-txt{position:relative;z-index:3;font-weight:500;font-size:clamp(3rem,8vw,6rem);line-height:1.5;color:var(--g-ivory);overflow:hidden;white-space:nowrap;letter-spacing:0}
+.gl-txt span{display:inline-block;transform:translateY(110%)}
+html.intro .gl-txt span{animation:glChar .9s cubic-bezier(.34,1.56,.64,1) forwards}
+html.intro .gl-txt span:nth-child(1){animation-delay:.4s}html.intro .gl-txt span:nth-child(2){animation-delay:.5s}html.intro .gl-txt span:nth-child(3){animation-delay:.6s}
+html.intro .gl-txt span:nth-child(4){animation-delay:.7s}html.intro .gl-txt span:nth-child(5){animation-delay:.8s}html.intro .gl-txt span:nth-child(6){animation-delay:.9s}
+@keyframes glChar{to{transform:translateY(0)}}
+.gl-line{position:relative;z-index:3;width:0;height:1px;margin:1.5rem 0;background:linear-gradient(90deg,transparent,var(--g-gold),transparent)}
+html.intro .gl-line{animation:glLine 1s cubic-bezier(.215,.61,.355,1) .8s forwards}
+@keyframes glLine{to{width:120px}}
+.gl-sub{position:relative;z-index:3;font-family:'Bebas Neue',var(--ff-body);font-size:14px;letter-spacing:8px;text-transform:uppercase;color:var(--g-stone);opacity:0;filter:blur(10px)}
+html.intro .gl-sub{animation:glSub 1s ease-out 1.2s forwards}
+@keyframes glSub{to{opacity:1;filter:blur(0);letter-spacing:4px}}
+.gl-counter{position:absolute;z-index:3;right:3rem;bottom:3rem;font-family:'Bebas Neue',var(--ff-body);font-size:clamp(2rem,5vw,4rem);line-height:1;color:var(--g-stone);opacity:.3;font-variant-numeric:tabular-nums}
+@media(max-width:768px){.gl-txt{font-size:clamp(2.2rem,7vw,4rem)}.gl-sub{font-size:11px;letter-spacing:5px}.gl-counter{right:1.5rem;bottom:1.5rem}}
 /* ===== 그레인 ===== */
 .grain{display:none;position:fixed;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:9950;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:240px 240px;animation:grain 1.4s steps(7) infinite}
 html.mx .grain{display:block}
 @keyframes grain{0%{transform:translate(0,0)}14%{transform:translate(-3%,2%)}28%{transform:translate(2%,-4%)}42%{transform:translate(-4%,-1%)}56%{transform:translate(3%,3%)}70%{transform:translate(-1%,4%)}84%{transform:translate(4%,-2%)}100%{transform:translate(0,0)}}
 @media(max-width:768px){html.mx .grain{display:none}}
 
-/* ===== HERO — 밤 ===== */
-.hero{position:relative;min-height:100svh;background:var(--night);color:var(--on-night);overflow:clip;display:flex;flex-direction:column;justify-content:flex-end;padding-top:var(--nav-h)}
-.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
-.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:.55;transform:scale(1.1);animation:heroDrift 14s var(--ease) both}
-html:not(.mx) .hero-bg img{animation:none;transform:none}
-@keyframes heroDrift{from{transform:scale(1.14)}to{transform:scale(1.03)}}
-.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,13,16,.55) 0%,rgba(11,13,16,.2) 40%,rgba(11,13,16,.78) 78%,var(--night) 100%),radial-gradient(60% 50% at 70% 42%,rgba(233,162,59,.14),transparent 70%)}
-.hero-leak{position:absolute;z-index:1;width:70vmax;height:70vmax;left:45%;top:-20%;border-radius:50%;background:radial-gradient(closest-side,rgba(233,162,59,.16),rgba(233,162,59,0) 70%);filter:blur(10px);pointer-events:none;animation:leak 11s ease-in-out infinite alternate}
-@keyframes leak{from{transform:translate(-10%,0) scale(1)}to{transform:translate(12%,10%) scale(1.15)}}
-.hero-in{position:relative;z-index:2;width:100%;padding-bottom:clamp(1.5rem,3vh,2.5rem);padding-top:clamp(3rem,10vh,7rem)}
-.hero-kicker{font-family:var(--ff-mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--on-night-2);margin-bottom:clamp(1.2rem,2.5vh,2rem);line-height:1.8}
-.hero-kicker::before{content:'';display:inline-block;vertical-align:middle;width:34px;height:1px;background:var(--amber);margin-right:.8rem}
-.hero-kicker a{color:var(--amber);border-bottom:1px solid rgba(233,162,59,.4);white-space:nowrap}
-.hero-h{font-size:var(--fs-display);line-height:1.02;font-weight:800;letter-spacing:-.04em;color:var(--on-night);margin-bottom:clamp(1.2rem,2.6vh,2rem)}
-.hero-h em.gold{color:var(--amber)}
-.ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
-.ln > .ph{display:inline-block;will-change:transform}
-.hero-sub{font-family:var(--ff-display);font-weight:500;font-size:clamp(1.15rem,2.1vw,1.7rem);letter-spacing:-.01em;color:var(--on-night-2);display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;margin-bottom:clamp(1.6rem,3.5vh,2.6rem)}
-.hero-sub .ph{position:relative}
-.hero-sub .ph em{font-style:normal;color:var(--on-night)}
-.hero-sub .ph + .ph::before{content:'';position:absolute;left:-1rem;top:.72em;width:4px;height:4px;border-radius:50%;background:var(--amber)}
-.hero-btns{display:flex;flex-wrap:wrap;gap:.8rem}
-.hero-foot{position:relative;z-index:2;width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;padding-bottom:clamp(1.4rem,3vh,2.2rem);padding-top:1.2rem;border-top:1px solid var(--line-n);margin-top:clamp(1.2rem,3vh,2.6rem)}
-.hero-facts{display:flex;flex-wrap:wrap;gap:.5rem .55rem;align-items:center;font-family:var(--ff-mono);font-size:.7rem;letter-spacing:.04em;color:var(--on-night-2)}
-.hero-facts li:not(.live-pill){padding:.42rem .8rem;border:1px solid var(--line-n);border-radius:100px}
-.hero-facts .live-pill{background:rgba(243,239,231,.08);color:var(--on-night)}
-.hero-scroll{display:flex;align-items:center;gap:.8rem;font-family:var(--ff-mono);font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--on-night-3);flex:0 0 auto}
-.hero-scroll i{display:block;width:1px;height:48px;background:var(--line-n2);position:relative;overflow:hidden}
-.hero-scroll i::after{content:'';position:absolute;left:0;top:0;width:100%;height:50%;background:var(--amber);animation:scrollHint 1.8s var(--ease-io) infinite}
-@keyframes scrollHint{0%{transform:translateY(-100%)}60%,100%{transform:translateY(220%)}}
-.hero-meta{position:absolute;z-index:2;right:clamp(1.25rem,4vw,3.5rem);top:calc(var(--nav-h) + 1.4rem);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--on-night-3);writing-mode:vertical-rl;transform:rotate(180deg)}
-/* 히어로 영상 — 대표원장과 딸 가온(옛 첫 화면 영상). PC 는 오른쪽 아치, 900px 이하는 화면 가득 */
-.hero{--film-h:min(calc(100svh - var(--nav-h) - 200px),760px);--film-w:calc(var(--film-h) * 9 / 16);--film-r:clamp(3.5rem,7vw,7.5rem)}
-.hero-film{position:absolute;z-index:1;right:var(--film-r);top:calc(var(--nav-h) + 2.4vh);width:var(--film-w);height:var(--film-h);margin:0;border-radius:var(--arch);overflow:hidden;background:#15181d url(/images/gaon-dance-poster.webp) center/cover no-repeat;box-shadow:0 60px 120px -50px rgba(0,0,0,.9),0 0 0 1px rgba(243,239,231,.08)}
-.hero-video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.hero-film::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,13,16,0) 55%,rgba(11,13,16,.55) 100%);pointer-events:none}
-.hero-film figcaption{position:absolute;z-index:2;left:50%;bottom:1.1rem;transform:translateX(-50%);white-space:nowrap}
-.hero-film figcaption a{display:inline-flex;align-items:center;gap:.6rem;font-size:.8rem;font-weight:600;color:var(--on-night);background:rgba(11,13,16,.55);padding:.5rem .95rem;border-radius:100px;border:1px solid rgba(243,239,231,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .3s,color .3s}
-.hero-film figcaption a:hover{border-color:var(--amber);color:var(--amber)}
-.hero-film figcaption .mono{font-family:var(--ff-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:500}
-@media(min-width:901px){.hero-in{padding-right:calc(var(--film-w) + var(--film-r) + 2rem)}.hero-meta{right:calc(var(--film-r) * .32)}}
-/* PC 아치만 처음에 숨겨 틈에서 열리게. 모바일은 커튼 밑에서 이미 보이게(정지 화면이 곧 LCP → 첫 화면 측정 빨라짐) */
-@media(min-width:901px){html.mx:not(.intro-done) .hero-film{opacity:0}}
-
-/* 연출 시작 상태 */
-html.mx:not(.intro-done) .hero-kicker,html.mx:not(.intro-done) .hero-btns,html.mx:not(.intro-done) .hero-foot,html.mx:not(.intro-done) .hero-meta{opacity:0}
-html.mx:not(.intro-done) .ln > .ph{transform:translateY(112%)}
-html.mx:not(.intro-done) .hero-sub .ph{opacity:0;transform:translateY(10px)}
+/* ===== HERO — 첫 제작본(2026-04~11, b90d8ac) 복원 2026-12-02 =====
+   검정(#050504)·금색(#BFA46A)·Pretendard 500·Bebas Neue 숫자, 금빛 입자(canvas)·외곽선 배경 글자·0/100세·SCROLL.
+   아래 이야기(밤 #0B0D10)로 이어지게 바닥만 --night 로 번진다. 연출은 home.js(로더가 걷힌 뒤 시작). */
+.hc{--g-ink:#050504;--g-gold:#BFA46A;--g-gold-b:#D4BA82;--g-ivory:#F2EDE4;--g-stone:#8C8578;--g-stone-l:#AFA79D;position:relative;min-height:max(600px,100vh);min-height:max(600px,100svh);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:var(--nav-h) 1.5rem;background:var(--g-ink);color:var(--g-ivory);font-family:var(--ff-body)}
+.hc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(to top,var(--night),transparent);z-index:1;pointer-events:none}
+.hc-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hc-bg-chars{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center;gap:clamp(.5rem,2vw,2rem);z-index:0;pointer-events:none}
+.hc-bg-chars span{display:block;font-weight:500;font-size:clamp(6rem,20vw,18rem);line-height:1;color:transparent;-webkit-text-stroke:1px var(--g-gold);opacity:.04;will-change:transform}
+.hc-content{position:relative;z-index:2;max-width:100%}
+.hc-kicker{margin:0 0 1rem;font-size:.85rem;letter-spacing:.08em;line-height:1.7;color:var(--g-stone-l);text-wrap:balance}
+.hc-kicker a{color:inherit;border-bottom:1px solid rgba(191,164,106,.5)}
+.hc-h{font-family:var(--ff-body);font-weight:500;font-size:clamp(3.2rem,10vw,7rem);line-height:1.1;letter-spacing:normal;color:var(--g-ivory);margin-bottom:1.5rem}
+.hc-h em.gold{color:var(--g-gold)}
+.hc-h .line{display:block;overflow:hidden;padding-bottom:.04em}
+.hc-h .line > span{display:inline-block}
+.hc-h .char{display:inline-block;will-change:transform,opacity}
+.hc-sub{font-size:clamp(.9rem,1.5vw,1.1rem);line-height:1.7;letter-spacing:.02em;color:var(--g-stone-l);margin-bottom:2rem}
+.hc-sub em{font-style:normal;color:inherit}
+.hc-sub .w{display:inline-block}
+.hc-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.hc-cta{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.85rem 2.5rem;border-radius:100px;background:var(--g-gold);color:var(--g-ink);font-weight:600;font-size:.95rem;line-height:1.2;transition:background .3s}
+.hc-cta:hover{background:var(--g-gold-b)}
+.hc-cta.hc-naver{background:var(--naver)}
+.hc-cta.hc-naver:hover{background:#02b351}
+.hc-stats{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(2rem,5vw,4rem);margin-top:clamp(3rem,6vh,5rem)}
+.hc-stat{text-align:center}
+.hc-num{font-family:'Bebas Neue',var(--ff-body);font-size:clamp(2.5rem,5vw,3.5rem);line-height:1;color:var(--g-gold);font-variant-numeric:tabular-nums}
+.hc-num span{display:inline-block}
+.hc-num sup{font-family:var(--ff-body);font-size:.5em;vertical-align:super}
+.hc-label{margin-top:.3rem;font-size:.75rem;letter-spacing:.04em;color:var(--g-stone)}
+.hc-scroll{position:absolute;left:0;right:0;bottom:2rem;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.5rem;pointer-events:none}
+.hc-scroll-bar{width:1px;height:40px;background:var(--g-gold);animation:hcScroll 2s ease infinite}
+.hc-scroll span{font-family:'Bebas Neue',var(--ff-body);font-size:10px;letter-spacing:3px;color:var(--g-stone)}
+@keyframes hcScroll{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.1%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (prefers-reduced-motion:reduce){.hc-scroll-bar{animation:none}}
+@media(max-width:768px){
+  .hc{padding:var(--nav-h) 1rem calc(66px + env(safe-area-inset-bottom) + 1rem)}
+  .hc-bg-chars{gap:.3rem}
+  .hc-bg-chars span{font-size:clamp(4rem,16vw,10rem)}
+  .hc-h{font-size:clamp(2.4rem,9vw,4rem)}
+  .hc-sub{font-size:clamp(.82rem,3.5vw,.95rem)}
+  .hc-stats{gap:1.5rem}
+  .hc-cta{padding:.75rem 2rem;font-size:.88rem}
+  .hc-btns{gap:.75rem}
+  .hc-scroll{bottom:calc(66px + env(safe-area-inset-bottom) + .8rem)}
+}
+@media(max-width:480px){
+  .hc-h{font-size:clamp(2rem,8vw,3rem)}
+  .hc-stats{gap:1rem}
+  .hc-num{font-size:clamp(2rem,6vw,2.5rem)}
+  .hc-label{font-size:.68rem}
+}
+/* 연출 시작 상태 — home.js 가 GSAP 시작값을 잡은 뒤 intro-done 을 붙인다(GSAP 이 없으면 bail 이 바로 붙여 정적으로 보임) */
+html.mx:not(.intro-done) .hc-h,html.mx:not(.intro-done) .hc-sub{visibility:hidden}
+html.mx:not(.intro-done) .hc-btns,html.mx:not(.intro-done) .hc-stat,html.mx:not(.intro-done) .hc-scroll{opacity:0}
 
 /* ===== GATE — 아치 문이 열리며 밤→낮 (#s-intro) ===== */
 .gate{position:relative;background:var(--night);color:var(--on-night)}
@@ -375,14 +400,6 @@ html.mx .marquee-in{animation:marquee 36s linear infinite}
   .explore-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:900px){
-  .hero{min-height:100svh}
-  .hero-meta{display:none}
-  .hero-bg{display:none}
-  .hero-film{inset:0;top:0;right:0;width:100%;height:100%;border-radius:0;box-shadow:none}
-  .hero-film::after{background:linear-gradient(180deg,rgba(11,13,16,.62) 0%,rgba(11,13,16,.3) 18%,rgba(11,13,16,.62) 34%,rgba(11,13,16,.82) 52%,rgba(11,13,16,.9) 72%,var(--night) 100%)}
-  .hero-film figcaption{left:auto;right:1.1rem;bottom:auto;top:calc(var(--nav-h) + .8rem);transform:none}
-  .hero-film figcaption a{font-size:.72rem;padding:.42rem .8rem}
-  .hero-kicker,.hero-h,.hero-sub{text-shadow:0 1px 14px rgba(11,13,16,.75),0 0 2px rgba(11,13,16,.5)}
   .story-stage{padding:clamp(4.5rem,14vw,6rem) 0}
   .tx-head{grid-template-columns:1fr}
   .tx-panel{grid-template-columns:1fr;min-height:0;padding-top:3rem;padding-bottom:3rem;gap:2rem}
@@ -407,12 +424,6 @@ html.mx .marquee-in{animation:marquee 36s linear infinite}
   .contact-grid{grid-template-columns:1fr}
 }
 @media(max-width:640px){
-  .hero-h{font-size:clamp(2.7rem,13.5vw,4.4rem)}
-  .hero-sub{font-size:1.1rem;gap:.2rem 1.4rem}
-  .hero-foot{flex-direction:column;align-items:flex-start}
-  .hero-scroll{display:none}
-  .hero-facts{gap:.4rem}
-  .hero-facts li:not(.live-pill){padding:.36rem .65rem;font-size:.64rem}
   .values{grid-template-columns:1fr}
   .value-card{min-height:0;padding:1.5rem 1.3rem 1.6rem}
   .value-num{padding-bottom:1rem}
@@ -433,7 +444,6 @@ html.mx .marquee-in{animation:marquee 36s linear infinite}
   .explore-grid{grid-template-columns:1fr 1fr;gap:1.2rem}
 }
 @media(max-width:420px){
-  .hero-btns .btn{flex:1 1 100%}
   .explore-grid{grid-template-columns:1fr}
 }
 

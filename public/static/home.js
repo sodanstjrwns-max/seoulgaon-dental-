@@ -1,7 +1,7 @@
 /* ============================================================
    home.js — 서울가온치과 홈 연출 v3 "기억의 문" (2026-11-05)
    GSAP 3.12 + ScrollTrigger + Lenis(마우스/트랙패드만) — 전부 로컬 /js.
-   고정은 CSS sticky, GSAP pin 없음(CLS). 이동은 transform/clip-path/opacity 만. 글자 분할 없음(의미 단위 .ph 만).
+   고정은 CSS sticky, GSAP pin 없음(CLS). 이동은 transform/clip-path/opacity 만. 글자 분할은 첫 화면 제목(첫 제작본 복원)만 — 끝나면 원래 HTML 로 되돌림.
    html.mx(동작 줄이기 아님 + IO)일 때만 연출. GSAP 이 없거나 예외가 나면 mx 를 떼어 정적으로 보여준다.
    ============================================================ */
 (function () {
@@ -45,32 +45,13 @@
     });
   });
 
-  // ── 히어로 영상(대표원장과 딸 가온, 2026-11-06) — 첫 화면을 늦추지 않게 페이지가 다 뜬 뒤 받는다.
-  //    동작 줄이기·데이터 절약·2G 면 정지 화면(poster)만. 화면 밖이면 멈춰 배터리를 아낀다.
-  (function () {
-    var v = $('.hero-video'); if (!v) return;
-    var conn = navigator.connection || {};
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || conn.saveData || /2g$/.test(conn.effectiveType || '')) return;
-    var started = false, visible = true;
-    function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-    function start() {
-      if (started) return; started = true;
-      v.src = v.getAttribute('data-src');
-      if (visible) play();
-    }
-    if (d.readyState === 'complete') setTimeout(start, 200); else w.addEventListener('load', function () { setTimeout(start, 200); });
-    setTimeout(start, 4000);
-    if ('IntersectionObserver' in w) new IntersectionObserver(function (es) {
-      es.forEach(function (e) { visible = e.isIntersecting; if (!started) return; if (visible) play(); else v.pause(); });
-    }).observe(v);
-  })();
+  // ── 대표원장·딸 가온 영상은 첫 화면 로더(index.html 인라인 스크립트)가 맡는다 — 2026-12-02 첫 제작본 인트로 복원
 
   var mx = html.classList.contains('mx');
   function done() { html.classList.add('mx-done'); }
   function introDone() { html.classList.add('intro-done'); }
   function bail(err) {
     html.classList.remove('mx'); introDone(); done(); touchRail(true);
-    var c = $('.curtain'); if (c) c.remove();
     if (err && w.console) console.error('[home.js]', err);
   }
   if (!mx) { introDone(); done(); touchRail(true); return; }
@@ -129,59 +110,15 @@
       });
     }
 
-    // ── 3) 커튼 + 히어로 인트로
-    var curtain = $('.curtain');
-    var heroCopy = { lines: $$('.hero-h .ln > .ph'), kicker: $('.hero-kicker'), subs: $$('.hero-sub .ph'), btns: $('.hero-btns'), foot: $('.hero-foot'), meta: $('.hero-meta') };
-    gsap.set(heroCopy.lines, { yPercent: 112 });
-    gsap.set([heroCopy.kicker, heroCopy.btns, heroCopy.foot, heroCopy.meta].filter(Boolean), { opacity: 0 });
-    gsap.set(heroCopy.subs, { opacity: 0, y: 12 });
-    var heroTl = gsap.timeline({
-      paused: true, defaults: { ease: 'power4.out' },
-      onComplete: function () { gsap.set(heroCopy.lines.concat(heroCopy.subs, [heroCopy.kicker, heroCopy.btns, heroCopy.foot, heroCopy.meta]).filter(Boolean), { clearProps: 'opacity,transform' }); }
-    });
-    var film = $('.hero-film'), wide = matchMedia('(min-width: 901px)').matches;
-    if (film) {
-      if (wide) heroTl.fromTo(film, { opacity: 0, clipPath: 'inset(48% 30% 0% 30% round 999px 999px 18px 18px)' }, { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 999px 999px 18px 18px)', duration: 1.7, ease: 'power4.inOut' }, 0);
-      else heroTl.fromTo(film, { scale: 1.08 }, { scale: 1, duration: 1.8, ease: 'power3.out' }, 0);
-      heroTl.add(function () { gsap.set(film, { clearProps: 'clipPath,scale' }); film.style.opacity = '1'; }, 1.8);
+    // ── 3) 첫 제작본 히어로(2026-04~11 운영본 b90d8ac 복원, 2026-12-02)
+    //    로더가 걷히면 제목이 한 자씩 떠오르고 → 0·100세 → 문구 → 버튼·SCROLL. 금빛 입자·배경 글자 시차·제목 기울임(마우스).
+    if (lenis && html.classList.contains('intro') && !html.classList.contains('gl-gone')) {
+      lenis.stop();
+      new MutationObserver(function (m, ob) { if (html.classList.contains('gl-gone')) { ob.disconnect(); lenis.start(); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
     }
-    heroTl.to(heroCopy.lines, { yPercent: 0, duration: 1.4, stagger: 0.13 }, 0)
-      .to(heroCopy.kicker, { opacity: 1, duration: 0.9 }, 0.25)
-      .to(heroCopy.subs, { opacity: 1, y: 0, duration: 1, stagger: 0.11 }, 0.7)
-      .to(heroCopy.btns, { opacity: 1, duration: 0.9 }, 1.0)
-      .to(heroCopy.foot, { opacity: 1, duration: 1 }, 1.15)
-      .to(heroCopy.meta, { opacity: 1, duration: 1 }, 1.2);
-
-    var seen = false;
-    try { seen = sessionStorage.getItem('sg-intro') === '1'; } catch (e) { /* 비공개 모드 */ }
-    if (!curtain || seen) {
-      if (curtain) curtain.remove();
-      introDone(); heroTl.play();
-    } else {
-      try { sessionStorage.setItem('sg-intro', '1'); } catch (e) { /* ignore */ }
-      var ctl = gsap.timeline({ onComplete: function () { introDone(); curtain.remove(); } });
-      ctl.to('.curtain-kicker', { opacity: 1, duration: 0.6 }, 0)
-        .to('.curtain-mark', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 0.1)
-        .to('.curtain-line b', { scaleX: 1, duration: 1.0, ease: 'power2.inOut' }, 0.3)
-        .to('.curtain-sub', { opacity: 1, duration: 0.7 }, 0.55)
-        .to('.curtain-in', { y: -28, opacity: 0, duration: 0.5, ease: 'power2.in' }, 1.55)
-        .to(curtain, { clipPath: 'inset(0 0 100% 0)', duration: 1.05, ease: 'power4.inOut' }, 1.7)
-        .add(function () { heroTl.play(); }, 1.9);
-    }
-    // 안전망: 4초 뒤에도 안 끝났으면(백그라운드 탭 등) 끝 상태로
-    setTimeout(function () {
-      var c = $('.curtain'); if (c) c.remove();
-      introDone();
-      if (heroTl.progress() < 1) heroTl.progress(1);
-      var f = $('.hero-film'); if (f) { f.style.opacity = '1'; f.style.clipPath = ''; f.style.transform = ''; }
-    }, 4500);
-
-    // 히어로가 밀려 올라가며 글이 가라앉고 사진은 느리게
-    var heroIn = $('.hero-in'), heroBg = $('.hero-bg img');
-    if (heroIn) gsap.to(heroIn, { yPercent: -16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    if (heroBg) gsap.to(heroBg, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    var heroVid = $('.hero-video');
-    if (heroVid) gsap.to(heroVid, { yPercent: 7, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    var hc = $('.hc');
+    if (hc) heroClassic(hc);
+    else introDone();
 
     // ── 4) 문(GATE): 아치가 열리고, 주변이 밝아지고, 글이 바뀐다
     var gate = $('.gate'), arch = $('.gate-arch'), archImg = $('.gate-arch img'), paper = $('.gate-paper'), glow = $('.gate-glow'), shade = $('.gate-shade'),
@@ -342,5 +279,131 @@
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { ScrollTrigger.refresh(); });
     w.addEventListener('load', function () { ScrollTrigger.refresh(); });
     setTimeout(done, 4500);
+  }
+
+  // ── 첫 제작본 히어로 연출 (main 안에서 호출 — GSAP·ScrollTrigger 준비된 뒤)
+  function heroClassic(hc) {
+    var h1 = $('.hc-h', hc), sub = $('.hc-sub', hc), btns = $('.hc-btns', hc), stats = $$('.hc-stat', hc), guide = $('.hc-scroll', hc);
+    // 제목 글자 쪼개기 — 줄(.line > span)마다, 금색 em 은 em 안에서 쪼개 색 유지. 연출이 끝나면 원래 HTML 로 되돌린다(읽기 프로그램·복사).
+    var lineEls = $$('.line > span', h1), lineHTML = lineEls.map(function (el) { return el.innerHTML; });
+    function split(el) {
+      var out = [];
+      Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var f = d.createDocumentFragment();
+          n.textContent.split('').forEach(function (ch) {
+            var sp = d.createElement('span'); sp.className = 'char'; sp.textContent = ch === ' ' ? ' ' : ch;
+            f.appendChild(sp); out.push(sp);
+          });
+          el.replaceChild(f, n);
+        } else if (n.nodeType === 1) out = out.concat(split(n));
+      });
+      return out;
+    }
+    var lines = lineEls.map(split);
+    var words = sub ? $$('.w', sub) : [];
+    lines.forEach(function (cs) { gsap.set(cs, { y: 40, opacity: 0, filter: 'blur(3px)' }); });
+    gsap.set(words, { opacity: 0, y: 15, filter: 'blur(2px)' });
+    if (btns) gsap.set(btns, { opacity: 0, y: 20 });
+    gsap.set(stats, { opacity: 0, y: 60, scale: 0.8 });
+    if (guide) gsap.set(guide, { opacity: 0, y: 20 });
+    introDone(); // CSS 숨김 해제 — 이제 GSAP 시작값이 화면을 맡는다
+
+    var restored = false;
+    function finish() {
+      if (restored) return; restored = true;
+      lineEls.forEach(function (el, i) { el.innerHTML = lineHTML[i]; });
+      gsap.set(words.concat(stats, [btns, guide]).filter(Boolean), { clearProps: 'opacity,transform,filter' });
+    }
+    var htl = gsap.timeline({ paused: true, onComplete: finish });
+    lines.forEach(function (cs, i) {
+      htl.to(cs, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 1, ease: 'power3.out', stagger: { each: 0.04, ease: 'power2.out' } }, 0.3 + i * 0.4);
+    });
+    htl.to(stats, { opacity: 1, y: 0, scale: 1, duration: 0.8, stagger: 0.2, ease: 'back.out(1.5)' }, 1.2)
+      .add(countUp, 1.2)
+      .to(words, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, stagger: 0.12, ease: 'power2.out' }, 1.6)
+      .to(btns, { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' }, 2.2)
+      .to(guide, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 2.2);
+
+    // 로더가 있으면 걷히는 중간(3.5초 + 0.9초)부터, 없으면 바로
+    var T0 = w.__sgLoaderT0, wait = 0;
+    if (html.classList.contains('intro') && typeof T0 === 'number') wait = Math.max(0, T0 + 3500 + 900 - performance.now());
+    gsap.delayedCall(wait / 1000, function () { htl.play(); });
+    // 안전망: 백그라운드 탭 등으로 늦어지면 끝 상태로
+    setTimeout(function () { if (htl.progress() < 1) htl.progress(1); finish(); }, wait + 6500);
+
+    // 0 · 100세 — 슬롯처럼 흔들리다 올라가 금빛으로 한 번 반짝(옛 그대로). 폭은 미리 고정해 줄이 흔들리지 않게(CLS 0).
+    function countUp() {
+      $$('[data-count]', hc).forEach(function (el) {
+        var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+        if (!target) return;
+        el.style.minWidth = el.offsetWidth + 'px';
+        el.style.textAlign = 'center';
+        var o = { v: 0 };
+        var iv = setInterval(function () { el.textContent = Math.round(Math.random() * target); el.style.opacity = Math.random() > 0.3 ? '1' : '.4'; }, 50);
+        setTimeout(function () {
+          clearInterval(iv); el.style.opacity = '1';
+          gsap.to(o, {
+            v: target, duration: 2, ease: 'power2.out',
+            onUpdate: function () { el.textContent = Math.round(o.v); },
+            onComplete: function () {
+              el.textContent = target;
+              gsap.timeline()
+                .to(el, { scale: 1.2, color: '#fff', textShadow: '0 0 20px rgba(191,164,106,.8)', duration: 0.15 })
+                .to(el, { scale: 1, color: '#BFA46A', textShadow: '0 0 0px rgba(191,164,106,0)', duration: 0.4, ease: 'elastic.out(1,.4)', onComplete: function () { gsap.set(el, { clearProps: 'color,textShadow,transform' }); } });
+            }
+          });
+        }, 400);
+      });
+    }
+
+    // 금빛 입자 — 20개, 마우스를 피해 흩어짐. 히어로가 화면 밖이면 멈춘다.
+    var cv = $('.hc-dust', hc), ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+    if (ctx) {
+      var W = 0, H = 0, P = [], px = -999, py = -999, on = true, raf = 0, dpr = Math.min(w.devicePixelRatio || 1, 2);
+      var size = function () { W = hc.offsetWidth; H = hc.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      size(); w.addEventListener('resize', size);
+      for (var i = 0; i < 20; i++) P.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.5 + 0.3, dx: (Math.random() - 0.5) * 0.25, dy: -Math.random() * 0.4 - 0.05, o: Math.random() * 0.5 + 0.1, p: Math.random() * Math.PI * 2, l: Math.random() * 200 + 100 });
+      if (fine) {
+        hc.addEventListener('pointermove', function (e) { var r = hc.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; });
+        hc.addEventListener('pointerleave', function () { px = py = -999; });
+      }
+      var draw = function () {
+        ctx.clearRect(0, 0, W, H);
+        for (var j = 0; j < P.length; j++) {
+          var q = P[j]; q.x += q.dx; q.y += q.dy; q.p += 0.03; q.l--;
+          var ddx = q.x - px, ddy = q.y - py, dist = Math.sqrt(ddx * ddx + ddy * ddy);
+          if (dist < 150 && dist > 0) { q.x += ddx / dist * 1.5; q.y += ddy / dist * 1.5; }
+          var a = q.o * (Math.sin(q.p) * 0.4 + 0.6);
+          if (q.y < -10 || q.l <= 0) { q.y = H + 10; q.x = Math.random() * W; q.l = Math.random() * 200 + 100; q.o = Math.random() * 0.5 + 0.1; }
+          if (q.x < -10) q.x = W + 10;
+          if (q.x > W + 10) q.x = -10;
+          ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(212,186,130,' + a + ')'; ctx.fill();
+          ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(191,164,106,' + a * 0.12 + ')'; ctx.fill();
+          if (Math.sin(q.p * 3) > 0.95) { ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 1.5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,' + a * 0.4 + ')'; ctx.fill(); }
+        }
+        raf = on ? requestAnimationFrame(draw) : 0;
+      };
+      new IntersectionObserver(function (es) { on = es[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(draw); }).observe(hc);
+    }
+
+    // 배경 글자 '치과치료가' 시차, SCROLL 안내는 내리면 사라짐
+    $$('.hc-bg-chars span', hc).forEach(function (ch, k) {
+      gsap.to(ch, { y: (k % 2 ? 1 : -1) * 80, ease: 'none', scrollTrigger: { trigger: hc, start: 'top top', end: 'bottom top', scrub: 2 } });
+    });
+    if (guide) gsap.to(guide.children, { opacity: 0, y: -20, ease: 'none', scrollTrigger: { trigger: hc, start: '10% top', end: '30% top', scrub: true } });
+
+    // 마우스: 제목 살짝 기울임 · 버튼 자석
+    if (fine) {
+      hc.addEventListener('mousemove', function (e) {
+        var r = hc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        gsap.to(h1, { rotateY: x * 6, rotateX: -y * 4, transformPerspective: 800, duration: 0.8, ease: 'power2.out' });
+      });
+      hc.addEventListener('mouseleave', function () { gsap.to(h1, { rotateY: 0, rotateX: 0, duration: 1.5, ease: 'power3.out' }); });
+      $$('[data-magnet]', hc).forEach(function (b) {
+        b.addEventListener('mousemove', function (e) { var r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.4, y: (e.clientY - r.top - r.height / 2) * 0.4, duration: 0.25, ease: 'power2.out' }); });
+        b.addEventListener('mouseleave', function () { gsap.to(b, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1,.3)' }); });
+      });
+    }
   }
 })();
